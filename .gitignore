@@ -31,3 +31,10 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Databases
+*.db
+*.sqlite
+
+# Claude Code
+.claude/
