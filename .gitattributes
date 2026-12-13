@@ -1,3 +1,4 @@
-# Exclude HTML templates from GitHub language stats
+# GitHub Linguist overrides
+# linguist-vendored=true removes files from language bar entirely
 *.html linguist-vendored=true
 *.lock linguist-generated=true
