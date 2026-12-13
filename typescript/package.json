@@ -1,0 +1,24 @@
+{
+  "name": "@enterprise/agentic-platform-client",
+  "version": "1.0.0",
+  "description": "TypeScript client for the Agentic AI Automation Platform API",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
+  },
+  "files": ["dist", "src"],
+  "devDependencies": {
+    "typescript": "^5.4.5"
+  },
+  "keywords": ["agent", "ai", "automation", "workflow", "typescript"],
+  "license": "MIT"
+}
