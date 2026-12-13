@@ -1,4 +1,3 @@
-# GitHub Linguist overrides
-frontend/index.html linguist-detectable=false
-frontend/*.html     linguist-detectable=false
-*.lock  linguist-generated=true
+# Exclude HTML templates from GitHub language stats
+*.html linguist-vendored=true
+*.lock linguist-generated=true
