@@ -1,40 +1,60 @@
 # Agentic AI Automation Platform
 
-An AI agent platform where Claude autonomously selects and executes tools to accomplish goals, with human-in-the-loop approval for sensitive operations.
+[![CI](https://github.com/YashSingh11042004/agentic-ai-automation-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/YashSingh11042004/agentic-ai-automation-platform/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![Claude](https://img.shields.io/badge/Claude-D97757?logo=anthropic&logoColor=white)
+
+An AI agent platform where Claude autonomously selects and executes tools to accomplish goals, with **human-in-the-loop approval** for sensitive operations and a live, step-by-step execution log.
+
+## Why this project
+Autonomous agents are only useful in production if you can see what they do and stop them before they do something irreversible. This project treats **approval gates, observability and bounded execution** as first-class features, not afterthoughts.
 
 ## Features
+- **Agent workflows** � Claude reasons through multi-step tasks and picks tools itself
+- **Tool calling** � 6 built-in tools: `web_search`, `calculator`, `summarize_text`, `send_email`, `write_file`, `read_data`
+- **Human approval gates** � configurable per tool; pending steps auto-reject after a timeout
+- **Live execution logs** � every thought, tool call and observation is recorded and polled by the UI
+- **Bounded execution** � `MAX_AGENT_STEPS` caps tool calls per run
+- **Local mode** � runs with no API key via a rule-based fallback agent
+- **Persistence** � runs and steps stored through SQLAlchemy models
 
-- **AI Agent Workflows** — Claude reasons through multi-step tasks autonomously
-- **Tool Calling** — 6 built-in tools: web_search, calculator, summarize_text, send_email, write_file, read_data
-- **Human Approval** — configurable per-tool approval gates with real-time UI controls
-- **Live Execution Logs** — step-by-step visibility into agent reasoning and tool use
-- **Local Mode** — works without an API key (rule-based fallback agent)
-- **Professional Web UI** — real-time polling, approve/reject buttons, status badges
+## Architecture
+```mermaid
+flowchart LR
+    U[User goal] --> A[Agent loop<br/>Claude]
+    A -->|tool call| G{Approval gate}
+    G -->|approved or not required| T[Tool executor]
+    G -->|rejected / timeout| A
+    T -->|observation| A
+    A --> F[Final answer]
+    A -.-> L[(Execution log<br/>SQLite)]
+    T -.-> L
+    L -.-> UI[Web UI<br/>live polling]
+```
 
-## Quick Start
+## Polyglot components
+The FastAPI backend is the core; optional sidecars show where other languages fit:
 
+| Component | Language | Purpose |
+|---|---|---|
+| `backend/` | Python (FastAPI) | Agent loop, tools, workflow engine, REST API |
+| `go/scheduler/` | Go | Interval-based workflow scheduler that fires `POST /runs`, with retries and backoff |
+| `rust/tool_runner/` | Rust | Safe calculator and keyword extraction CLI for tool execution |
+| `typescript/` | TypeScript | Typed API client for the platform |
+
+## Quick start
 ```bash
 cd backend
 pip install -r requirements.txt
-cp ../.env.example ../.env   # optional: add ANTHROPIC_API_KEY for real AI agent
+cp ../.env.example ../.env   # optional: add ANTHROPIC_API_KEY for the real agent
 uvicorn main:app --reload
 ```
+Open http://localhost:8000/app, set a goal, choose which tools need approval and launch the agent. API docs are at http://localhost:8000/docs.
 
-Open http://localhost:8000/app — set a goal, choose which tools need approval, launch the agent.
-
-## How It Works
-
-```
-User Goal → Agent (Claude) → Tool Selection → [Human Approval Gate] → Tool Execution
-                ↑                                                           ↓
-                └─────────────── Observation ───────────────────────────────┘
-                                        ↓
-                              Final Answer + Execution Log
-```
-
-## Built-in Tools
-
-| Tool | Approval Required | Description |
+## Built-in tools
+| Tool | Approval required | Description |
 |------|------------------|-------------|
 | `web_search` | No | Search the web (simulated) |
 | `calculator` | No | Evaluate math expressions |
@@ -43,50 +63,35 @@ User Goal → Agent (Claude) → Tool Selection → [Human Approval Gate] → To
 | `write_file` | Yes (default) | Write files (simulated) |
 | `read_data` | No | Read structured data |
 
-## API Endpoints
-
+## API
 | Method | Endpoint | Description |
 |--------|----------|-------------|
 | GET | `/health` | System status |
 | GET | `/tools` | List available tools |
 | POST | `/runs` | Start a new agent run |
 | GET | `/runs` | List all runs |
-| GET | `/runs/{id}` | Get run detail + steps |
+| GET | `/runs/{id}` | Run detail + steps |
 | POST | `/runs/{id}/steps/{sid}/approve` | Approve or reject a step |
 | DELETE | `/runs/{id}` | Cancel and delete a run |
 
-## Project Structure
-
-```
-agentic-ai-automation-platform/
-├── backend/
-│   ├── main.py                      # FastAPI app
-│   ├── requirements.txt
-│   ├── agents/
-│   │   ├── base_agent.py            # Anthropic agentic loop
-│   │   └── tools.py                 # Tool registry & executors
-│   ├── workflows/
-│   │   └── workflow_engine.py       # Run store + async execution
-│   └── models/
-│       └── schemas.py               # Pydantic schemas
-├── frontend/
-│   └── index.html                   # Real-time UI
-├── tests/
-│   └── test_api.py
-├── .env.example
-└── .gitignore
-```
-
-## Running Tests
-
-```bash
-cd backend && pytest ../tests/
-```
-
 ## Configuration
-
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `ANTHROPIC_API_KEY` | — | Enables real AI agent (Claude Sonnet) |
+| `ANTHROPIC_API_KEY` | � | Enables the real Claude agent |
 | `MAX_AGENT_STEPS` | 20 | Max tool calls per run |
-| `HUMAN_APPROVAL_TIMEOUT_SECONDS` | 300 | Seconds before auto-rejecting pending approval |
+| `HUMAN_APPROVAL_TIMEOUT_SECONDS` | 300 | Seconds before a pending approval is auto-rejected |
+
+## Tests
+```bash
+pip install -r backend/requirements.txt
+pytest -q tests
+```
+CI runs the suite on every push and pull request.
+
+## Roadmap
+- [ ] Real integrations for email / search tools behind the approval gate
+- [ ] Streaming (SSE) execution logs instead of polling
+- [ ] Per-user auth and audit export
+
+## License
+[MIT](LICENSE)
