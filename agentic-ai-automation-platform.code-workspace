@@ -1,0 +1,13 @@
+{
+	"folders": [
+		{
+			"path": "."
+		},
+		{
+			"path": "../enterprise-document-intelligence"
+		},
+		{
+			"path": "../enterprise-rag-platform"
+		}
+	]
+}
