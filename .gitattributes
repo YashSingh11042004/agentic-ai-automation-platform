@@ -1,0 +1,4 @@
+# GitHub Linguist overrides
+frontend/index.html linguist-detectable=false
+frontend/*.html     linguist-detectable=false
+*.lock  linguist-generated=true
