@@ -12,13 +12,13 @@ An AI agent platform where Claude autonomously selects and executes tools to acc
 Autonomous agents are only useful in production if you can see what they do and stop them before they do something irreversible. This project treats **approval gates, observability and bounded execution** as first-class features, not afterthoughts.
 
 ## Features
-- **Agent workflows** — Claude reasons through multi-step tasks and picks tools itself
-- **Tool calling** — 6 built-in tools: `web_search`, `calculator`, `summarize_text`, `send_email`, `write_file`, `read_data`
-- **Human approval gates** — configurable per tool; pending steps auto-reject after a timeout
-- **Live execution logs** — every thought, tool call and observation is recorded and polled by the UI
-- **Bounded execution** — `MAX_AGENT_STEPS` caps tool calls per run
-- **Local mode** — runs with no API key via a rule-based fallback agent
-- **Persistence** — runs and steps stored through SQLAlchemy models
+- **Agent workflows** â€” Claude reasons through multi-step tasks and picks tools itself
+- **Tool calling** â€” 10 built-in tools: `web_search`, `calculator`, `summarize_text`, `extract_keywords`, `translate_text`, `read_data`, `analyze_data`, `send_email`, `write_file`, `schedule_task`
+- **Human approval gates** â€” configurable per tool; pending steps auto-reject after a timeout
+- **Live execution logs** â€” every thought, tool call and observation is recorded and polled by the UI
+- **Bounded execution** â€” `MAX_AGENT_STEPS` caps tool calls per run
+- **Local mode** â€” runs with no API key via a rule-based fallback agent
+- **Persistence** â€” runs and steps stored through SQLAlchemy models
 
 ## Architecture
 ```mermaid
@@ -59,9 +59,13 @@ Open http://localhost:8000/app, set a goal, choose which tools need approval and
 | `web_search` | No | Search the web (simulated) |
 | `calculator` | No | Evaluate math expressions |
 | `summarize_text` | No | Condense text to key points |
+| `extract_keywords` | No | Extract key topics and terms from text |
+| `translate_text` | No | Detect language and translate text (simulated) |
+| `read_data` | No | Read structured data |
+| `analyze_data` | No | Run statistical analysis on a data source |
 | `send_email` | Yes (default) | Send emails (simulated) |
 | `write_file` | Yes (default) | Write files (simulated) |
-| `read_data` | No | Read structured data |
+| `schedule_task` | Yes (default) | Schedule a future task or reminder |
 
 ## API
 | Method | Endpoint | Description |
@@ -77,7 +81,7 @@ Open http://localhost:8000/app, set a goal, choose which tools need approval and
 ## Configuration
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `ANTHROPIC_API_KEY` | — | Enables the real Claude agent |
+| `ANTHROPIC_API_KEY` | â€” | Enables the real Claude agent |
 | `MAX_AGENT_STEPS` | 20 | Max tool calls per run |
 | `HUMAN_APPROVAL_TIMEOUT_SECONDS` | 300 | Seconds before a pending approval is auto-rejected |
 
