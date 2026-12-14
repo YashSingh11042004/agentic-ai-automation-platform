@@ -138,7 +138,7 @@ def test_start_run_success():
     d = r.json()
     assert "run_id" in d
     assert d["workflow_name"] == "Research & Report"
-    return d["run_id"]
+    assert isinstance(d["run_id"], str) and d["run_id"]
 
 
 def test_get_runs():
