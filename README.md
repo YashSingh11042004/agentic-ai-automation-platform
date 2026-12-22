@@ -99,3 +99,19 @@ CI runs the suite on every push and pull request.
 
 ## License
 [MIT](LICENSE)
+
+## Extended modules
+The following standalone, offline-testable packages extend the platform. They are covered by tests in `tests/` and are not yet wired into the FastAPI routes.
+
+| Package | Purpose |
+|---|---|
+| `backend/planning` | Task DAG with cycle detection, async executor with retries, backoff, timeouts and budgets, rule-based planner |
+| `backend/memory` | Episodic memory with BM25 retrieval and TTL, token-bounded working memory, extractive summarizer |
+| `backend/policies` | Declarative approval rules (fail-closed by default), per-tool rate limiting, hash-chained audit log |
+| `backend/tools_ext` | JSON Schema validation, safe arithmetic evaluator, tool registry in Anthropic tool format |
+| `backend/observability` | Typed event models, Prometheus-format metrics, tracing spans, token cost estimation |
+| `backend/evaluation` | Scenario harness, scorers, Markdown and JSON reports, baseline regression detection |
+| `backend/integrations` | HMAC-signed webhooks with retries, 5-field cron scheduler, notification templates |
+| `backend/cli` | `python -m backend.cli` with `eval`, `cost`, `cron-next` and `validate-scenarios` commands |
+
+Run them with: `python -m pytest -q tests/test_planning.py tests/test_memory.py tests/test_policies.py tests/test_tools_ext.py tests/test_observability.py tests/test_evaluation.py tests/test_integrations.py tests/test_cli.py`
